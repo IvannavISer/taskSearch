@@ -1,0 +1,31 @@
+<div class="wrapper">
+  <input
+    #searchInputSignal
+    class="search-input"
+    placeholder="Введи слово для поиска Signal..."
+    (input)="nameProduct.set($any($event.target).value)"
+  />
+
+
+<!--  <input-->
+<!--    #searchInput-->
+<!--    class="search-input"-->
+<!--    placeholder="Введи слово для поиска..."-->
+<!--    (input)="onInput($event)"-->
+<!--  />-->
+  @if (resultProducts().length !== 0) {
+    @for (product of resultProducts(); track product.productNumber) {
+      <div>{{product.productName}} {{product.price }}</div>
+    }
+  }
+</div>
+
+<h3>Задание 3: Отправить запрос на сервер по условиям, c использованием RxJS</h3>
+<ul>
+  <li>Минимальное количество символов 3</li>
+  <li>Отправка запроса через 1 секунду после окончания ввода</li>
+  <li>Искать должен по вхождению в наименование и артикул</li>
+  <li>Поиск должен быть не зависим от регистра и не учитывать пробел в начале и конце</li>
+  <li>Одинаковые запросы не должны отправляться</li>
+  <li>Вывести информацию о товаре Наименование + Цена</li>
+</ul>
