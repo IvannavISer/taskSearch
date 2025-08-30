@@ -2,7 +2,8 @@ import {Component, DestroyRef, effect, inject, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TaskSearchRequests} from './services/task-search-requests';
 import {IProduct} from './models/product';
-import {map, switchMap, timer} from 'rxjs';
+import {debounceTime, distinctUntilChanged, map, of, switchMap, timer} from 'rxjs';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
 /**
  * Provides task search component.
@@ -23,21 +24,25 @@ export class TaskSearch {
 
   constructor() {
     effect(() => {
-      this.baseFunction();
+      const searchValue = this.nameProduct();
+      const cleanValue = searchValue.trim().toLowerCase();
+      if (cleanValue.length >= 3) {
+        of(cleanValue).pipe(
+          debounceTime(1000),
+          distinctUntilChanged(),
+          switchMap(value =>
+            this._taskSearchRequests.getProducts().pipe(
+              map(data => data.filter(product =>
+                product.productName.toLowerCase().includes(value) ||
+                product.productNumber.includes(value)
+              )),
+              takeUntilDestroyed(this.destroyRef))
+          )
+        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
+          this.resultProducts.set(data);
+        })
+      }
     });
-  }
-
-  private baseFunction() {
-    const searchValue = this.nameProduct();
-    const cleanValue = searchValue.trim().toLowerCase();
-    if (cleanValue.length >= 3) {
-      timer(1000).pipe(
-        switchMap(() => this._taskSearchRequests.getProducts()),
-        map(products => products.filter(product => product.productName
-          .toLowerCase().includes(cleanValue) || product.productNumber.includes(cleanValue))
-        )
-      ).subscribe(this.resultProducts.set);
-    }
   }
 
 
